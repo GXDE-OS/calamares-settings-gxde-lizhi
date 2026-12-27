@@ -41,10 +41,10 @@ fi
 
 if [[ -z "$targetLang" ]]; then
     echo "WARNING: target locale is unavailable; keeping spark-store"
-elif [[ ! "$targetLang" =~ ^zh_(CN|HK|TW)(\.|@|$) ]]; then
-    DEBIAN_FRONTEND=noninteractive chroot $CHROOT apt-get -y autopurge spark-store
-    DEBIAN_FRONTEND=noninteractive chroot $CHROOT apt-get -y install dde-store
-    DEBIAN_FRONTEND=noninteractive chroot $CHROOT apt-get -y install aptss
+elif [[ ! "$targetLang" =~ ^zh_(CN|HK|SG|TW)(\.|@|$) ]]; then
+    # aptss conflicts with spark-store and provides it; install aptss first so
+    # packages depending on "spark-store | aptss" are not removed.
+    DEBIAN_FRONTEND=noninteractive chroot $CHROOT apt-get -y install aptss dde-store
 fi
 
 echo "Running bootloader-config..."

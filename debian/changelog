@@ -1,3 +1,10 @@
+calamares-settings-gxde (13.0.14) UNRELEASED; urgency=medium
+
+  * 修复非中文系统安装 dde-store 时先卸载 spark-store 导致依赖包被移除的问题
+  * 中文判定补充 zh_SG
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 27 Dec 2026 13:33:24 +0800
+
 calamares-settings-gxde (13.0.13) UNRELEASED; urgency=medium
 
   * 修复轮播图显示不全的问题
