@@ -1,3 +1,12 @@
+calamares-settings-gxde (13.0.15) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 修复离线安装卡在 39% “source media”：安装阶段先移走网络源，只保留
+    live medium 本地源，避免 apt-get update 连接 aliyun/GXDE/APM 等到
+    600 秒超时；sources-media-unmount 恢复网络源但不再联网 update。
+
+ -- shenmo <shenmo@spark-app.store>  Tue, 29 Dec 2026 00:06:00 +0800
+
 calamares-settings-gxde (13.0.14) UNRELEASED; urgency=medium
 
   * 修复非中文系统安装 dde-store 时先卸载 spark-store 导致依赖包被移除的问题

@@ -3,16 +3,42 @@
 CHROOT=$(mount | grep proc | grep calamares | awk '{print $3}' | sed -e "s#/proc##g")
 MEDIUM_PATH="/run/live/medium"
 RELEASE="trixie"
+SOURCES_BACKUP="/var/lib/gxde-installer-sources"
+
+if [ -z "$CHROOT" ]; then
+    echo "sources-media: cannot find calamares chroot" >&2
+    exit 1
+fi
 
 if [ "$1" = "-u" ]; then
     umount $CHROOT/$MEDIUM_PATH
-    rm $CHROOT/etc/apt/sources.list.d/debian-live-media.list
-    chroot $CHROOT apt-get update
+    rm -f $CHROOT/etc/apt/sources.list.d/debian-live-media.list
+    # 安装结束：恢复原来的网络源，最终源由 sources-final 写入；
+    # 安装阶段不再联网执行 apt-get update。
+    if [ -f "$CHROOT$SOURCES_BACKUP/sources.list" ]; then
+        mv "$CHROOT$SOURCES_BACKUP/sources.list" "$CHROOT/etc/apt/sources.list"
+    fi
+    if [ -d "$CHROOT$SOURCES_BACKUP/sources.list.d" ]; then
+        rm -rf "$CHROOT/etc/apt/sources.list.d"
+        mv "$CHROOT$SOURCES_BACKUP/sources.list.d" "$CHROOT/etc/apt/sources.list.d"
+    fi
+    rm -rf "$CHROOT$SOURCES_BACKUP"
     exit 0
 fi
 
 # Remove the base sources, we will configure sources in a later phase
 rm -f $CHROOT/etc/apt/sources.list.d/base.list
+
+# 安装阶段只使用 live medium 本地源。先移走网络源，否则 apt-get update
+# 会连接 aliyun/GXDE/APM，弱网或断网时会拖到模块 600 秒超时。
+mkdir -p "$CHROOT$SOURCES_BACKUP"
+if [ -f "$CHROOT/etc/apt/sources.list" ]; then
+    mv "$CHROOT/etc/apt/sources.list" "$CHROOT$SOURCES_BACKUP/sources.list"
+fi
+if [ -d "$CHROOT/etc/apt/sources.list.d" ]; then
+    mv "$CHROOT/etc/apt/sources.list.d" "$CHROOT$SOURCES_BACKUP/sources.list.d"
+fi
+mkdir -p "$CHROOT/etc/apt/sources.list.d"
 
 mkdir -p $CHROOT/$MEDIUM_PATH
 mount --bind $MEDIUM_PATH $CHROOT/$MEDIUM_PATH
